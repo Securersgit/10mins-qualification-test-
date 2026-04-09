@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreelanceNG — Find Top Talent</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --blue: #1a56db;
+  --blue-dk: #1341b0;
+  --blue-lt: #e8f0fe;
+  --blue-mid: #3b82f6;
+  --white: #ffffff;
+  --off: #f7f9ff;
+  --border: #e2e8f4;
+  --text: #0f172a;
+  --muted: #64748b;
+  --light: #94a3b8;
+  --green: #16a34a;
+  --green-lt: #dcfce7;
+  --red: #dc2626;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07),0 4px 12px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.13);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--off);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* NAV */
+.nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 0 var(--border);
+}
+.nav-logo { font-weight: 800; font-size: 1.1rem; color: var(--blue); letter-spacing: -0.03em; }
+.nav-logo span { color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.balance-pill {
+  background: var(--blue-lt);
+  border: 1.5px solid #c7d9fb;
+  border-radius: 100px;
+  padding: 5px 13px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.8rem; font-weight: 700; color: var(--blue-dk);
+  transition: all 0.35s ease;
+}
+.balance-pill.drain { animation: drain 0.45s ease; background: #fee2e2; border-color: #fca5a5; color: var(--red); }
+.balance-amt { font-size: 0.88rem; transition: all 0.3s ease; }
+.nav-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg,var(--blue),var(--blue-mid));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.7rem; font-weight: 700;
+}
+
+/* SEARCH */
+.search-wrap {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+}
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--off); border: 1.5px solid var(--border);
+  border-radius: 9px; padding: 9px 14px; max-width: 540px;
+  font-size: 0.875rem; color: var(--muted);
+}
+.stag {
+  margin-left: auto; background: var(--blue-lt);
+  color: var(--blue); font-size: 0.7rem; font-weight: 700;
+  padding: 2px 10px; border-radius: 100px; white-space: nowrap;
+}
+
+/* MAIN */
+.main { max-width: 820px; margin: 0 auto; padding: 20px 14px 60px; }
+
+/* PROGRESS */
+.prog-wrap { margin-bottom: 18px; }
+.prog-top { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--light); font-weight: 600; margin-bottom: 5px; }
+.prog-track { height: 3px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--blue); border-radius: 100px; transition: width 0.55s cubic-bezier(.4,0,.2,1); }
+
+/* INSTRUCTION */
+.instr {
+  background: var(--blue-lt); border: 1px solid #c7d9fb;
+  border-radius: 10px; padding: 11px 14px;
+  font-size: 0.82rem; color: var(--blue-dk); font-weight: 500;
+  margin-bottom: 16px; display: flex; align-items: flex-start; gap: 7px; line-height: 1.5;
+}
+
+/* RESULTS ROW */
+.results-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.results-count { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+.results-count strong { color: var(--text); }
+.round-pill {
+  background: var(--blue); color: #fff;
+  font-size: 0.68rem; font-weight: 700;
+  padding: 3px 11px; border-radius: 100px; letter-spacing: 0.05em;
+}
+
+/* CARDS */
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.fcard {
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  position: relative;
+}
+.fcard:hover:not(.disabled) { border-color: var(--blue); box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.fcard.picked { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(26,86,219,0.1), var(--shadow-md); }
+.fcard.disabled { pointer-events: none; }
+
+/* BRAND PREVIEW AREA */
+.brand-preview {
+  width: 100%; height: 160px;
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* CARD BODY */
+.card-body { padding: 14px 14px 14px; }
+.card-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+.card-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.45; margin-bottom: 12px; }
+.hire-btn {
+  width: 100%; padding: 10px;
+  border-radius: 8px; border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+  letter-spacing: 0.01em;
+}
+.hire-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+/* NOTICE */
+.notice {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 14px;
+  font-size: 0.8rem; color: var(--muted);
+  display: flex; align-items: center; gap: 7px; min-height: 44px;
+  transition: all 0.3s ease;
+}
+.notice.good { background: var(--green-lt); border-color: #86efac; color: var(--green); font-weight: 600; }
+.notice.info { background: var(--blue-lt); border-color: #c7d9fb; color: var(--blue-dk); font-weight: 500; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* INTRO */
+.intro-wrap { max-width: 500px; margin: 48px auto; text-align: center; padding: 0 14px; }
+.intro-icon {
+  width: 68px; height: 68px; background: var(--blue-lt);
+  border-radius: 18px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.9rem; margin: 0 auto 20px;
+}
+.intro-wrap h1 { font-size: clamp(1.4rem,5vw,1.9rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; line-height: 1.2; }
+.intro-wrap > p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+.rules-box {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; text-align: left; margin-bottom: 22px;
+}
+.rules-box h3 { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); font-weight: 700; margin-bottom: 12px; }
+.rule { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 9px; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+.rn {
+  width: 18px; height: 18px; background: var(--blue-lt); color: var(--blue);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+}
+.start-btn {
+  background: var(--blue); color: #fff; border: none;
+  border-radius: 11px; padding: 13px 32px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.95rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; width: 100%;
+}
+.start-btn:hover { background: var(--blue-dk); transform: translateY(-1px); }
+
+/* REVEAL */
+.reveal-wrap { max-width: 580px; margin: 32px auto; padding: 0 14px; }
+.reveal-score {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 18px; padding: 28px 22px; text-align: center; margin-bottom: 16px;
+}
+.score-emoji { font-size: 2.8rem; margin-bottom: 10px; }
+.reveal-score h2 { font-size: clamp(1.2rem,4vw,1.6rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+.reveal-score p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+.stat-row { display: flex; gap: 10px; margin-top: 18px; }
+.rstat { flex: 1; background: var(--off); border-radius: 11px; padding: 14px 10px; text-align: center; }
+.rstat-num { font-size: 1.4rem; font-weight: 800; color: var(--blue); letter-spacing: -0.02em; }
+.rstat-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-top: 3px; }
+.reveal-msg {
+  background: linear-gradient(135deg, var(--blue), var(--blue-mid));
+  border-radius: 16px; padding: 22px; color: #fff; margin-bottom: 16px;
+}
+.reveal-msg h3 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
+.reveal-msg p { font-size: 0.84rem; line-height: 1.7; opacity: 0.92; }
+.pricing-insight {
+  background: #fffbeb; border: 1px solid #fcd34d;
+  border-radius: 14px; padding: 18px; margin-bottom: 16px;
+}
+.pricing-insight h3 { font-size: 0.85rem; font-weight: 800; color: #92400e; margin-bottom: 8px; }
+.pricing-insight p { font-size: 0.82rem; color: #78350f; line-height: 1.6; }
+.reveal-cta {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px; text-align: center;
+}
+.reveal-cta p { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+.cta-btns { display: flex; gap: 9px; flex-wrap: wrap; }
+.btn-p {
+  flex: 1; min-width: 130px; background: var(--blue); color: #fff;
+  border: none; border-radius: 10px; padding: 12px 16px;
+  font-family: 'Plus Jakarta Sans',sans-serif; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn-p:hover { background: var(--blue-dk); }
+.btn-s {
+  flex: 1; min-width: 130px; background: transparent; color: var(--blue);
+  border: 1.5px solid var(--blue); border-radius: 10px; padding: 12px 16px;
+  font-family: 'Plus Jakarta Sans',sans-serif; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn-s:hover { background: var(--blue-lt); }
+.btn-wa {
+  width: 100%; margin-top: 9px; background: #25d366; color: #fff;
+  border: none; border-radius: 10px; padding: 12px 16px;
+  font-family: 'Plus Jakarta Sans',sans-serif; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-wa:hover { background: #1ebe5d; }
+
+/* ANIMATIONS */
+@keyframes drain { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+
+/* MOBILE */
+@media(max-width:500px){
+  .cards-grid { grid-template-columns: 1fr; gap: 12px; }
+  .stat-row { flex-wrap: wrap; }
+  .cta-btns { flex-direction: column; }
+  .brand-preview { height: 140px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">Freelance<span>NG</span></div>
+  <div class="nav-right">
+    <div class="balance-pill" id="balPill">
+      <span>💰</span>
+      <span class="balance-amt" id="balAmt">₦500,000</span>
+    </div>
+    <div class="nav-avatar">YO</div>
+  </div>
+</nav>
+
+<div class="search-wrap" id="searchWrap" style="display:none">
+  <div class="search-box">
+    <span>🔍</span>
+    <span id="searchTxt">Search talent...</span>
+    <span class="stag" id="searchTag"></span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- INTRO -->
+  <div class="screen active" id="sIntro">
+    <div class="intro-wrap fade-up">
+      <div class="intro-icon">🎯</div>
+      <h1>Which business would you actually hire?</h1>
+      <p>You have ₦500,000 to spend. You need to hire professionals for your company. Trust your gut — make your choices.</p>
+      <div class="rules-box">
+        <h3>How it works</h3>
+        <div class="rule"><div class="rn">1</div><span>You'll see two freelancers offering the exact same service</span></div>
+        <div class="rule"><div class="rn">2</div><span>Pick the one you'd genuinely hire — no overthinking</span></div>
+        <div class="rule"><div class="rn">3</div><span>Your balance drops with every hire you make</span></div>
+        <div class="rule"><div class="rn">4</div><span>At the end we reveal what drove every single decision you made</span></div>
+      </div>
+      <button class="start-btn" onclick="startGame()">Start Hiring →</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen" id="sGame">
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span id="progLbl">Round 1 of 5</span>
+        <span id="progPct">20%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:20%"></div></div>
+    </div>
+    <div class="instr"><span>💡</span><span id="instrTxt"></span></div>
+    <div class="results-row">
+      <span class="results-count"><strong>2 results</strong> for <span id="searchLbl"></span></span>
+      <span class="round-pill" id="roundPill">Round 1</span>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="notice" id="notice"><span id="noticeTxt">👆 Tap a profile to hire — your balance will be deducted</span></div>
+  </div>
+
+  <!-- REVEAL -->
+  <div class="screen" id="sReveal">
+    <div class="reveal-wrap fade-up">
+      <div class="reveal-score">
+        <div class="score-emoji" id="revEmoji">🎯</div>
+        <h2 id="revHead"></h2>
+        <p id="revSub"></p>
+        <div class="stat-row">
+          <div class="rstat"><div class="rstat-num" id="stBrand">—</div><div class="rstat-lbl">Chose stronger brand</div></div>
+          <div class="rstat"><div class="rstat-num" id="stSpent">—</div><div class="rstat-lbl">Spent on appearance</div></div>
+          <div class="rstat"><div class="rstat-num" id="stPrice">—</div><div class="rstat-lbl">Chose on pricing round</div></div>
+        </div>
+      </div>
+      <div class="reveal-msg">
+        <h3>Here's what just happened 👇</h3>
+        <p id="revMsg"></p>
+      </div>
+      <div class="pricing-insight" id="pricingInsight">
+        <h3>💡 What your pricing choice tells us</h3>
+        <p id="pricingTxt"></p>
+      </div>
+      <div class="reveal-cta">
+        <p><strong>What does your brand say right now?</strong><br>Holly Studio helps Nigerian businesses in fintech, consulting, and finance build brands that win clients on sight.</p>
+        <div class="cta-btns">
+          <a href="https://hollystudio.com" class="btn-p" target="_blank">See Our Work →</a>
+          <a href="https://hollystudio.com/#book" class="btn-s" target="_blank">Book a Free Call</a>
+        </div>
+        <button class="btn-wa" id="waBtn" onclick="sendResults()">
+          <span>💬</span> Share your result on WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── SVG BRAND BUILDERS ────────────────────────────────────────────
+
+function svgGoodLogo1() {
+  // Clean geometric fintech logo
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="130" fill="#0f172a"/>
+    <rect x="20" y="20" width="4" height="90" rx="2" fill="#3b82f6"/>
+    <rect x="30" y="35" width="4" height="75" rx="2" fill="#3b82f6" opacity="0.6"/>
+    <rect x="40" y="50" width="4" height="60" rx="2" fill="#3b82f6" opacity="0.3"/>
+    <text x="54" y="72" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#f8faff" letter-spacing="-0.5">AXON</text>
+    <text x="54" y="88" font-family="Arial,sans-serif" font-size="8" fill="#64748b" letter-spacing="3">FINANCIAL</text>
+    <line x1="54" y1="78" x2="160" y2="78" stroke="#3b82f6" stroke-width="0.5" opacity="0.4"/>
+  </svg>`;
+}
+
+function svgBadLogo1() {
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="130" fill="#f1f5f9"/>
+    <circle cx="38" cy="58" r="22" fill="#fbbf24" opacity="0.7"/>
+    <circle cx="38" cy="58" r="14" fill="#f59e0b"/>
+    <text x="32" y="63" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">$</text>
+    <text x="68" y="52" font-family="Times New Roman,serif" font-weight="700" font-size="18" fill="#1e3a5f">Bayo &amp;</text>
+    <text x="68" y="72" font-family="Comic Sans MS,cursive" font-size="13" fill="#dc2626">Associates</text>
+    <text x="68" y="88" font-family="Arial,sans-serif" font-size="7" fill="#94a3b8">financial services nigeria</text>
+  </svg>`;
+}
+
+function svgGoodInsta() {
+  return `<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="160" fill="#f8faff"/>
+    <rect x="0" y="0" width="220" height="50" fill="#1a56db"/>
+    <circle cx="110" cy="50" r="22" fill="#fff" stroke="#f8faff" stroke-width="3"/>
+    <rect cx="110" cy="50" x="98" y="38" width="24" height="24" rx="4" fill="#1a56db"/>
+    <text x="104" y="55" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#fff">WF</text>
+    <text x="110" y="86" font-family="Georgia,serif" font-weight="700" font-size="10" fill="#0f172a" text-anchor="middle">WebForge Studio</text>
+    <text x="110" y="98" font-family="Arial,sans-serif" font-size="7" fill="#64748b" text-anchor="middle">Brand · Web · Identity</text>
+    <rect x="18" y="110" width="55" height="38" rx="5" fill="#e2e8f4"/>
+    <rect x="82" y="110" width="55" height="38" rx="5" fill="#1a56db" opacity="0.15"/>
+    <rect x="146" y="110" width="55" height="38" rx="5" fill="#e2e8f4"/>
+    <rect x="20" y="112" width="51" height="34" rx="4" fill="#dbeafe"/>
+    <rect x="84" y="112" width="51" height="34" rx="4" fill="#bfdbfe"/>
+    <rect x="148" y="112" width="51" height="34" rx="4" fill="#dbeafe"/>
+  </svg>`;
+}
+
+function svgBadInsta() {
+  return `<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="160" fill="#fff"/>
+    <rect x="0" y="0" width="220" height="50" fill="#16a34a"/>
+    <circle cx="110" cy="50" r="22" fill="#fff" stroke="#fff" stroke-width="3"/>
+    <text x="110" y="56" font-family="Arial Black,sans-serif" font-size="18" fill="#16a34a" text-anchor="middle" font-weight="900">CW</text>
+    <text x="110" y="85" font-family="Comic Sans MS,cursive" font-size="10" fill="#0f172a" text-anchor="middle">chukwu_webmaster</text>
+    <text x="110" y="97" font-family="Arial,sans-serif" font-size="7" fill="#94a3b8" text-anchor="middle">WE DO WEBSITE AND APP!!! CALL NOW</text>
+    <rect x="18" y="110" width="55" height="38" rx="3" fill="#fef3c7"/>
+    <rect x="82" y="110" width="55" height="38" rx="3" fill="#fce7f3"/>
+    <rect x="146" y="110" width="55" height="38" rx="3" fill="#fef3c7"/>
+    <text x="45" y="133" font-family="Arial,sans-serif" font-size="7" fill="#92400e" text-anchor="middle">CHEAP!</text>
+    <text x="109" y="133" font-family="Arial,sans-serif" font-size="7" fill="#9d174d" text-anchor="middle">FAST!!</text>
+    <text x="173" y="133" font-family="Arial,sans-serif" font-size="7" fill="#92400e" text-anchor="middle">DM ME</text>
+  </svg>`;
+}
+
+function svgGoodDeck() {
+  return `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="140" fill="#0f172a"/>
+    <rect x="0" y="0" width="6" height="140" fill="#3b82f6"/>
+    <text x="22" y="45" font-family="Georgia,serif" font-weight="700" font-size="9" fill="#64748b" letter-spacing="3">PITCH DECK — 2025</text>
+    <text x="22" y="75" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#f8faff" letter-spacing="-0.5">Meridian</text>
+    <text x="22" y="95" font-family="Arial,sans-serif" font-size="10" fill="#3b82f6">Capital Partners</text>
+    <line x1="22" y1="104" x2="180" y2="104" stroke="#1e3a5f" stroke-width="1"/>
+    <text x="22" y="118" font-family="Arial,sans-serif" font-size="7" fill="#475569">Series A — Confidential</text>
+    <rect x="160" y="110" width="40" height="20" rx="4" fill="#3b82f6"/>
+    <text x="180" y="123" font-family="Arial,sans-serif" font-weight="700" font-size="7" fill="#fff" text-anchor="middle">INVEST</text>
+  </svg>`;
+}
+
+function svgBadDeck() {
+  return `<svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="140" fill="#fff"/>
+    <rect x="0" y="0" width="220" height="8" fill="#dc2626"/>
+    <rect x="0" y="132" width="220" height="8" fill="#dc2626"/>
+    <text x="110" y="40" font-family="Times New Roman,serif" font-weight="700" font-size="18" fill="#1e3a5f" text-anchor="middle">BOLA SLIDES</text>
+    <text x="110" y="58" font-family="Comic Sans MS,cursive" font-size="10" fill="#64748b" text-anchor="middle">Presentation Company</text>
+    <text x="110" y="80" font-family="Arial,sans-serif" font-size="8" fill="#dc2626" text-anchor="middle">★★★ WE MAKE BEST SLIDES ★★★</text>
+    <rect x="30" y="90" width="160" height="1" fill="#e2e8f4"/>
+    <text x="110" y="108" font-family="Arial,sans-serif" font-size="7" fill="#94a3b8" text-anchor="middle">Slide 1 of 1</text>
+    <text x="110" y="122" font-family="Comic Sans MS,cursive" font-size="7" fill="#64748b" text-anchor="middle">call 08012345678 for your presentation</text>
+  </svg>`;
+}
+
+function svgGoodBrand() {
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="130" fill="#f0f4ff"/>
+    <rect x="20" y="30" width="42" height="42" rx="10" fill="#1a56db"/>
+    <polygon points="41,42 52,55 41,68 30,55" fill="#fff" opacity="0.9"/>
+    <text x="72" y="56" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#0f172a" letter-spacing="-0.3">Sola Creative</text>
+    <text x="72" y="72" font-family="Arial,sans-serif" font-size="8" fill="#3b82f6" letter-spacing="2">BRAND STUDIO</text>
+    <line x1="20" y1="88" x2="200" y2="88" stroke="#e2e8f4" stroke-width="1"/>
+    <text x="20" y="102" font-family="Arial,sans-serif" font-size="7" fill="#94a3b8" letter-spacing="1">IDENTITY · WEB · STRATEGY</text>
+  </svg>`;
+}
+
+function svgBadBrand() {
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <rect width="220" height="130" fill="#fffbf0"/>
+    <circle cx="42" cy="52" r="24" fill="#fbbf24" opacity="0.6"/>
+    <circle cx="42" cy="52" r="16" fill="#f59e0b"/>
+    <text x="36" y="57" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">T</text>
+    <text x="72" y="48" font-family="Impact,sans-serif" font-size="20" fill="#dc2626">TAYO</text>
+    <text x="72" y="65" font-family="Comic Sans MS,cursive" font-size="11" fill="#1e40af">Graphics</text>
+    <text x="72" y="80" font-family="Arial,sans-serif" font-size="7" fill="#94a3b8">i do logos call me on whatsapp</text>
+    <text x="20" y="105" font-family="Arial,sans-serif" font-size="6.5" fill="#fbbf24">★★★★★ best designer in nigeria★★★★★</text>
+  </svg>`;
+}
+
+// ── ROUNDS DATA ───────────────────────────────────────────────────
+const ROUNDS = [
+  {
+    search: "Brand Designer",
+    instruction: "Your fintech startup needs a brand designer. Both charge the same. Who do you hire?",
+    cost: 100000,
+    goodSvg: svgGoodBrand,
+    badSvg: svgBadBrand,
+    goodName: "Sola Creative Studio",
+    badName: "Tayo Graphics",
+    goodDesc: "Brand identity design for financial and tech businesses",
+    badDesc: "Logo and flyer designer. Fast delivery. Call me",
+    isPricing: false,
+  },
+  {
+    search: "Website Developer",
+    instruction: "Your consulting firm needs a website. Both charge the same. Who builds it?",
+    cost: 100000,
+    goodSvg: svgGoodInsta,
+    badSvg: svgBadInsta,
+    goodName: "WebForge Studio",
+    badName: "Chukwu Web",
+    goodDesc: "Business websites for professional services and consulting",
+    badDesc: "Website and app developer. Fast and cheap. DM me",
+    isPricing: false,
+  },
+  {
+    search: "Pitch Deck Designer",
+    instruction: "You're pitching investors next week. Both charge the same. Who designs your deck?",
+    cost: 100000,
+    goodSvg: svgGoodDeck,
+    badSvg: svgBadDeck,
+    goodName: "Pitch Perfect NG",
+    badName: "Bola Slides",
+    goodDesc: "Investor-ready decks for Nigerian startups and SMEs",
+    badDesc: "I make PowerPoint slideshow. Fast and affordable",
+    isPricing: false,
+  },
+  {
+    search: "Brand Designer",
+    instruction: "Same designer — two different packages. You need a full brand identity. Which do you choose?",
+    cost: 0,
+    goodSvg: svgGoodBrand,
+    badSvg: svgGoodBrand,
+    goodName: "Full Brand Package",
+    badName: "Full Brand Package",
+    goodDesc: "Logo + brand guide + 5 social media templates + website mockup",
+    badDesc: "Logo + brand guide + 5 social media templates + website mockup",
+    isPricing: true,
+    priceA: "₦350,000",
+    priceB: "₦150,000",
+    priceALabel: "Premium",
+    priceBLabel: "Budget",
+  },
+];
+
+let round = 0;
+let balance = 500000;
+let goodPicks = 0;
+let totalBrandRounds = 0;
+let pricingChoice = null; // 'premium' or 'budget'
+let choices = [];
+
+function fmt(n) { return "₦" + n.toLocaleString(); }
+
+function startGame() {
+  document.getElementById("sIntro").classList.remove("active");
+  document.getElementById("sGame").classList.add("active");
+  document.getElementById("searchWrap").style.display = "";
+  renderRound();
+}
+
+function renderRound() {
+  const r = ROUNDS[round];
+  const total = ROUNDS.length;
+  const pct = Math.round(((round + 1) / total) * 100);
+
+  document.getElementById("progLbl").textContent = `Round ${round + 1} of ${total}`;
+  document.getElementById("progPct").textContent = pct + "%";
+  document.getElementById("progFill").style.width = pct + "%";
+  document.getElementById("roundPill").textContent = `Round ${round + 1}`;
+  document.getElementById("searchLbl").textContent = r.search;
+  document.getElementById("searchTxt").textContent = r.search;
+  document.getElementById("searchTag").textContent = r.search;
+  document.getElementById("instrTxt").textContent = r.instruction;
+  document.getElementById("notice").className = "notice";
+  document.getElementById("noticeTxt").textContent = "👆 Tap a profile to hire — your balance will be deducted";
+
+  // Randomise left/right placement (except pricing round - keep prices consistent)
+  const flipSides = !r.isPricing && Math.random() > 0.5;
+  // Randomise button style — neither side always gets the "bright" button
+  const flipButton = Math.random() > 0.5;
+
+  const leftIsGood = !flipSides;
+
+  const btnStyleA = flipButton
+    ? { bg: "#1a56db", color: "#fff" }
+    : { bg: "#f1f5f9", color: "#0f172a" };
+  const btnStyleB = flipButton
+    ? { bg: "#f1f5f9", color: "#0f172a" }
+    : { bg: "#1a56db", color: "#fff" };
+
+  if (r.isPricing) {
+    document.getElementById("cardsGrid").innerHTML =
+      buildPricingCard("A", r.goodSvg(), r.goodName, r.goodDesc, r.priceA, r.priceALabel, btnStyleA) +
+      buildPricingCard("B", r.badSvg(), r.badName, r.badDesc, r.priceB, r.priceBLabel, btnStyleB);
+    document.querySelectorAll(".fcard").forEach(c => {
+      c.addEventListener("click", () => handlePricingPick(c));
+    });
+  } else {
+    const leftSvg = leftIsGood ? r.goodSvg() : r.badSvg();
+    const rightSvg = leftIsGood ? r.badSvg() : r.goodSvg();
+    const leftName = leftIsGood ? r.goodName : r.badName;
+    const rightName = leftIsGood ? r.badName : r.goodName;
+    const leftDesc = leftIsGood ? r.goodDesc : r.badDesc;
+    const rightDesc = leftIsGood ? r.badDesc : r.goodDesc;
+
+    document.getElementById("cardsGrid").innerHTML =
+      buildCard("left", leftSvg, leftName, leftDesc, fmt(r.cost), leftIsGood, btnStyleA) +
+      buildCard("right", rightSvg, rightName, rightDesc, fmt(r.cost), !leftIsGood, btnStyleB);
+
+    document.querySelectorAll(".fcard").forEach(c => {
+      c.addEventListener("click", () => handlePick(c));
+    });
+  }
+}
+
+function buildCard(side, svgHtml, name, desc, price, isGood, btn) {
+  return `<div class="fcard fade-up" data-side="${side}" data-good="${isGood}">
+    <div class="brand-preview">${svgHtml}</div>
+    <div class="card-body">
+      <div class="card-name">${name}</div>
+      <div class="card-desc">${desc}</div>
+      <button class="hire-btn" style="background:${btn.bg};color:${btn.color}">Hire — ${price}</button>
+    </div>
+  </div>`;
+}
+
+function buildPricingCard(side, svgHtml, name, desc, price, label, btn) {
+  return `<div class="fcard fade-up" data-side="${side}" data-price="${label.toLowerCase()}">
+    <div class="brand-preview">${svgHtml}</div>
+    <div class="card-body">
+      <div class="card-name">${name}</div>
+      <div class="card-desc">${desc}</div>
+      <button class="hire-btn" style="background:${btn.bg};color:${btn.color}">Choose — ${price}</button>
+    </div>
+  </div>`;
+}
+
+function handlePick(card) {
+  const isGood = card.dataset.good === "true";
+  const r = ROUNDS[round];
+
+  balance -= r.cost;
+  document.getElementById("balAmt").textContent = fmt(balance);
+  const pill = document.getElementById("balPill");
+  pill.classList.add("drain");
+  setTimeout(() => pill.classList.remove("drain"), 500);
+
+  document.querySelectorAll(".fcard").forEach(c => c.classList.add("disabled"));
+  card.classList.add("picked");
+
+  totalBrandRounds++;
+  if (isGood) goodPicks++;
+
+  choices.push({ round: round + 1, choseGood: isGood, type: "brand" });
+
+  const notice = document.getElementById("notice");
+  if (isGood) {
+    notice.className = "notice good";
+    document.getElementById("noticeTxt").textContent = "✅ Hired! Most people pick this one instinctively.";
+  } else {
+    notice.className = "notice info";
+    document.getElementById("noticeTxt").textContent = "Interesting. Take a look at the other option — notice anything different?";
+  }
+
+  setTimeout(nextRound, 1700);
+}
+
+function handlePricingPick(card) {
+  const choice = card.dataset.price;
+  pricingChoice = choice;
+  choices.push({ round: round + 1, pricingChoice: choice, type: "pricing" });
+
+  document.querySelectorAll(".fcard").forEach(c => c.classList.add("disabled"));
+  card.classList.add("picked");
+
+  const notice = document.getElementById("notice");
+  notice.className = "notice info";
+  document.getElementById("noticeTxt").textContent =
+    choice === "premium"
+      ? "💡 You chose the higher price — we'll talk about what that means."
+      : "💡 You went for value — interesting. We'll unpack that shortly.";
+
+  setTimeout(nextRound, 1700);
+}
+
+function nextRound() {
+  round++;
+  if (round < ROUNDS.length) {
+    renderRound();
+  } else {
+    showReveal();
+  }
+}
+
+function showReveal() {
+  document.getElementById("sGame").classList.remove("active");
+  document.getElementById("sReveal").classList.add("active");
+  document.getElementById("searchWrap").style.display = "none";
+
+  const allGood = goodPicks === totalBrandRounds;
+
+  document.getElementById("revEmoji").textContent = allGood ? "🎯" : "🤔";
+  document.getElementById("stBrand").textContent = `${goodPicks}/${totalBrandRounds}`;
+  document.getElementById("stSpent").textContent = fmt(500000 - balance);
+  document.getElementById("stPrice").textContent = pricingChoice === "premium" ? "Premium" : "Budget";
+
+  document.getElementById("revHead").textContent = allGood
+    ? "You chose the stronger brand every single time."
+    : `You chose the stronger brand ${goodPicks} out of ${totalBrandRounds} times.`;
+
+  document.getElementById("revSub").textContent = allGood
+    ? "3 rounds. 3 decisions. Every single time, you picked based on how a business looked — not what they offered."
+    : "Even when you didn't pick the stronger brand — the weaker one charged the same amount. Brand shapes trust every time.";
+
+  document.getElementById("revMsg").textContent =
+    "Both options in every round had the same service and the same price. The only difference was how they looked and presented themselves. And without realising it, you made most of your decisions based purely on brand — exactly like your clients do when they find your business online. A strong brand doesn't just look good. It wins clients before you say a word.";
+
+  const pi = document.getElementById("pricingInsight");
+  const pt = document.getElementById("pricingTxt");
+  if (pricingChoice === "premium") {
+    pt.textContent = "You chose the ₦350,000 package over the ₦150,000 one — even though they were identical. That tells us you associate higher price with higher quality. Your clients do the same. If your brand looks premium, you can charge premium prices and people won't question it.";
+  } else {
+    pt.textContent = "You chose the ₦150,000 option over ₦350,000 — same service, lower price. This is a common instinct. But here's the thing: when your brand looks premium, clients actually trust the higher price more. The brand is what makes ₦350,000 feel worth it.";
+  }
+}
+
+function sendResults() {
+  const summary = choices.map(c => {
+    if (c.type === "brand") return `Round ${c.round}: Chose ${c.choseGood ? "stronger brand ✅" : "weaker brand ❌"}`;
+    return `Round ${c.round} (Pricing): Chose ${c.pricingChoice === "premium" ? "Premium ₦350k" : "Budget ₦150k"}`;
+  }).join("\n");
+
+  const msg = encodeURIComponent(
+    `Hello Holly! I just took the brand test 🎯\n\nMy results:\n${summary}\n\nBalance left: ${fmt(balance)}\nBrand choices: ${goodPicks}/${totalBrandRounds} correct\nPricing choice: ${pricingChoice === "premium" ? "Premium ₦350k" : "Budget ₦150k"}\n\nI'd love to learn more about how you can help my business look better.`
+  );
+
+  // Replace with Holly's actual WhatsApp number
+  window.open(`https://wa.me/2348000000000?text=${msg}`, "_blank");
+}
+</script>
+</body>
+</html>
